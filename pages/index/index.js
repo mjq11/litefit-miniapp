@@ -72,12 +72,12 @@ Page({
 
     // 历史日志
     logs: [],
-    weightLossSummary: '累计减重: 0.0 kg',
+    weightLossSummary: '累计减重: 0.00 kg',
 
     // 今日快捷状态
     todayIntake: 0,
     todayBurn: 0,
-    todayWeight: '--.-',
+    todayWeight: '--.--',
     remainingCalorie: 1800,
 
     // 弹出弹窗控制 ('', 'food', 'exercise', 'weight', 'account')
@@ -177,6 +177,9 @@ Page({
     if (!acc) return;
 
     const profile = acc.profile || { ...DEFAULT_PROFILE };
+    if (profile.height) profile.height = parseFloat(profile.height).toFixed(2);
+    if (profile.weight) profile.weight = parseFloat(profile.weight).toFixed(2);
+    if (profile.targetWeight) profile.targetWeight = parseFloat(profile.targetWeight).toFixed(2);
     const water = acc.water || { current: 0, target: 2000 };
     const fasting = acc.fasting || { isActive: false, planHours: 16, startTime: null, endTime: null };
     const logs = acc.logs || [];
@@ -360,7 +363,7 @@ Page({
     const today = new Date().toDateString();
     let todayIntake = 0;
     let todayBurn = 0;
-    let todayWeight = '--.-';
+    let todayWeight = '--.--';
 
     this.data.logs.forEach(log => {
       const logDate = new Date(log.timestamp).toDateString();
@@ -370,16 +373,16 @@ Page({
         } else if (log.type === 'exercise') {
           todayBurn += log.value;
         } else if (log.type === 'weight') {
-          todayWeight = log.value.toFixed(1);
+          todayWeight = log.value.toFixed(2);
         }
       }
     });
 
-    if (todayWeight === '--.-') {
+    if (todayWeight === '--.--') {
       const weightLogs = this.data.logs.filter(log => log.type === 'weight');
       if (weightLogs.length > 0) {
         weightLogs.sort((a, b) => b.timestamp - a.timestamp);
-        todayWeight = weightLogs[0].value.toFixed(1);
+        todayWeight = weightLogs[0].value.toFixed(2);
       }
     }
 
@@ -407,15 +410,15 @@ Page({
       .filter(log => log.type === 'weight')
       .sort((a, b) => a.timestamp - b.timestamp);
 
-    let summaryText = '累计减重: 0.0 kg';
+    let summaryText = '累计减重: 0.00 kg';
     if (weightLogs.length >= 2) {
       const startW = weightLogs[0].value;
       const currentW = weightLogs[weightLogs.length - 1].value;
-      const diff = (startW - currentW).toFixed(1);
+      const diff = startW - currentW;
       if (diff >= 0) {
-        summaryText = `累计减重: ${diff} kg`;
+        summaryText = `累计减重: ${diff.toFixed(2)} kg`;
       } else {
-        summaryText = `累计增重: ${Math.abs(diff)} kg`;
+        summaryText = `累计增重: ${Math.abs(diff).toFixed(2)} kg`;
       }
     }
     this.setData({ weightLossSummary: summaryText });
@@ -782,7 +785,7 @@ Page({
   calculateProfile() {
     const prof = this.data.profile;
     const age = parseInt(prof.age);
-    const height = parseInt(prof.height);
+    const height = parseFloat(prof.height);
     const weight = parseFloat(prof.weight);
     const targetW = parseFloat(prof.targetWeight);
     
@@ -792,7 +795,7 @@ Page({
     }
 
     const heightM = height / 100;
-    const bmi = parseFloat((weight / (heightM * heightM)).toFixed(1));
+    const bmi = parseFloat((weight / (heightM * heightM)).toFixed(2));
 
     let bmr = 0;
     if (prof.gender === 'male') {
@@ -810,6 +813,9 @@ Page({
 
     const newProfile = {
       ...prof,
+      height: height.toFixed(2),
+      weight: weight.toFixed(2),
+      targetWeight: targetW.toFixed(2),
       bmi,
       bmr,
       tdee,
@@ -843,7 +849,7 @@ Page({
     if (!prof.height || !prof.age || !prof.gender) return;
 
     const heightM = prof.height / 100;
-    const bmi = parseFloat((prof.weight / (heightM * heightM)).toFixed(1));
+    const bmi = parseFloat((prof.weight / (heightM * heightM)).toFixed(2));
 
     let bmr = 0;
     if (prof.gender === 'male') {
@@ -859,6 +865,9 @@ Page({
 
     const newProfile = {
       ...prof,
+      height: parseFloat(prof.height).toFixed(2),
+      weight: parseFloat(prof.weight).toFixed(2),
+      targetWeight: prof.targetWeight ? parseFloat(prof.targetWeight).toFixed(2) : parseFloat(prof.weight).toFixed(2),
       bmi,
       bmr,
       tdee,
@@ -1052,7 +1061,7 @@ Page({
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
           const val = maxW - (diffW / 2) * i;
-          ctx.fillText(val.toFixed(1), paddingLeft - 5, y);
+          ctx.fillText(val.toFixed(2), paddingLeft - 5, y);
         }
 
         const points = [];
@@ -1106,7 +1115,7 @@ Page({
           ctx.fillStyle = '#f9fafb';
           ctx.font = '8px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${values[index]}kg`, pt.x, pt.y - 8);
+          ctx.fillText(`${values[index].toFixed(2)}kg`, pt.x, pt.y - 8);
         });
       });
   },

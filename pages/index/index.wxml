@@ -306,7 +306,7 @@
                     <view class="form-group-row">
                         <view class="form-group">
                             <text class="form-label">身高 (cm)</text>
-                            <input type="number" class="form-input" value="{{profile.height}}" bindinput="onInput" data-field="profile.height" placeholder="例如: 175"/>
+                            <input type="digit" class="form-input" value="{{profile.height}}" bindinput="onInput" data-field="profile.height" placeholder="例如: 175"/>
                         </view>
                         <view class="form-group">
                             <text class="form-label">当前体重 (kg)</text>
