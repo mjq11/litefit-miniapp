@@ -1,0 +1,73 @@
+/** app.wxss **/
+
+page {
+  /* 声明全局设计系统变量 */
+  --bg-app: #070a13;
+  --bg-gradient-start: #0b0f19;
+  --bg-gradient-end: #111827;
+  
+  --card-bg: rgba(20, 27, 45, 0.65);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --card-hover-border: rgba(255, 255, 255, 0.12);
+  
+  /* 主题色 */
+  --color-green: #10b981;
+  --color-green-hover: #059669;
+  --color-green-dim: rgba(16, 185, 129, 0.12);
+  
+  --color-purple: #8b5cf6;
+  --color-purple-hover: #7c3aed;
+  --color-purple-dim: rgba(139, 92, 246, 0.12);
+  
+  --color-pink: #ec4899;
+  --color-pink-hover: #db2777;
+  --color-pink-dim: rgba(236, 72, 153, 0.12);
+  
+  --color-blue: #3b82f6;
+  --color-blue-hover: #2563eb;
+  --color-blue-dim: rgba(59, 130, 246, 0.15);
+  
+  /* 文字颜色 */
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  
+  /* 辅助系统 */
+  --radius-sm: 16rpx;
+  --radius-md: 32rpx;
+  --radius-lg: 48rpx;
+  --radius-full: 9999rpx;
+  --shadow-premium: 0 10rpx 30rpx rgba(0, 0, 0, 0.5);
+  
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view, text, scroll-view, input, select, button, picker {
+  box-sizing: border-box;
+}
+
+/* 全局布局辅助 */
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 180rpx; /* 预留给底部 Tab 导航 */
+}
+
+/* 按钮重置 */
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  border-radius: 0;
+}
+button::after {
+  border: none;
+}

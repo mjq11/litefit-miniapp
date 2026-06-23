@@ -1,0 +1,6 @@
+# 微信小程序忽略文件
+.wx/
+node_modules/
+project.private.config.json
+.DS_Store
+*.log

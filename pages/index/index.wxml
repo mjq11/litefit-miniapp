@@ -1,0 +1,531 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+    <!-- 头部 Header -->
+    <view class="app-header">
+        <view class="header-logo">
+            <view class="logo-icon"><text class="logo-emoji">🔥</text></view>
+            <view class="logo-text">
+                <text class="logo-title">轻盈减脂助手</text>
+                <text class="logo-sub">LiteFit Tracker</text>
+            </view>
+        </view>
+        <view class="header-actions">
+            <!-- 备份/导入按钮 -->
+            <button class="header-btn" bindtap="exportData" title="导出数据"><text class="btn-icon">📥</text></button>
+            <button class="header-btn" bindtap="importData" title="导入数据"><text class="btn-icon">📤</text></button>
+        </view>
+    </view>
+
+    <!-- 主内容滚动区 -->
+    <scroll-view scroll-y class="app-main">
+        <!-- ========================================== -->
+        <!-- 1. 今日概览 Tab -->
+        <!-- ========================================== -->
+        <view class="tab-content" hidden="{{currentTab !== 'today'}}">
+            <!-- 卡路里主卡片 -->
+            <view class="card calorie-hero-card">
+                <view class="calorie-progress-container">
+                    <canvas type="2d" id="calorieCanvas" class="calorie-ring-canvas"></canvas>
+                    <view class="calorie-text-overlay">
+                        <text class="calorie-label">剩余预算</text>
+                        <text class="calorie-num">{{remainingCalorie}}</text>
+                        <text class="calorie-unit">千卡 (kcal)</text>
+                    </view>
+                </view>
+                <view class="calorie-equation">
+                    <view class="equation-item">
+                        <text class="eq-val">{{profile.budget}}</text>
+                        <text class="eq-lbl">推荐目标</text>
+                    </view>
+                    <text class="equation-sign">-</text>
+                    <view class="equation-item">
+                        <text class="eq-val">{{todayIntake}}</text>
+                        <text class="eq-lbl">今日饮食</text>
+                    </view>
+                    <text class="equation-sign">+</text>
+                    <view class="equation-item">
+                        <text class="eq-val">{{todayBurn}}</text>
+                        <text class="eq-lbl">今日运动</text>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 核心数据网格 -->
+            <view class="data-grid">
+                <!-- 饮食卡片 -->
+                <view class="card data-card border-green">
+                    <view class="data-card-header">
+                        <view class="card-icon bg-green-dim"><text class="emoji-icon">🍳</text></view>
+                        <text class="card-title">饮食摄入</text>
+                    </view>
+                    <view class="data-card-body">
+                        <text class="data-num color-green">{{todayIntake}}</text>
+                        <text class="data-unit">kcal</text>
+                    </view>
+                    <button class="btn btn-green btn-sm btn-block mt-10" bindtap="openModal" data-modal="food">
+                        + 记录饮食
+                    </button>
+                </view>
+
+                <!-- 运动卡片 -->
+                <view class="card data-card border-purple">
+                    <view class="data-card-header">
+                        <view class="card-icon bg-purple-dim"><text class="emoji-icon">🏋️</text></view>
+                        <text class="card-title">运动消耗</text>
+                    </view>
+                    <view class="data-card-body">
+                        <text class="data-num color-purple">{{todayBurn}}</text>
+                        <text class="data-unit">kcal</text>
+                    </view>
+                    <button class="btn btn-purple btn-sm btn-block mt-10" bindtap="openModal" data-modal="exercise">
+                        + 记录运动
+                    </button>
+                </view>
+
+                <!-- 体重卡片 -->
+                <view class="card data-card border-pink">
+                    <view class="data-card-header">
+                        <view class="card-icon bg-pink-dim"><text class="emoji-icon">⚖️</text></view>
+                        <text class="card-title">今日体重</text>
+                    </view>
+                    <view class="data-card-body">
+                        <text class="data-num color-pink">{{todayWeight}}</text>
+                        <text class="data-unit">kg</text>
+                    </view>
+                    <button class="btn btn-pink btn-sm btn-block mt-10" bindtap="openModal" data-modal="weight">
+                        + 称重打卡
+                    </button>
+                </view>
+            </view>
+
+            <!-- 喝水追踪卡片 -->
+            <view class="card water-card">
+                <view class="water-header">
+                    <view class="water-title">
+                        <text class="emoji-icon mr-5">🥤</text>
+                        <text class="water-title-text">饮水追踪</text>
+                    </view>
+                    <text class="water-progress-text">{{water.current}} / {{water.target}} ml</text>
+                </view>
+                <view class="water-cup-container">
+                    <view class="water-cup-wrapper">
+                        <view class="water-cup">
+                            <view class="water-wave" style="height: {{waterHeightPercent}}%;"></view>
+                        </view>
+                    </view>
+                    <view class="water-controls">
+                        <button class="btn btn-blue btn-circle" bindtap="drinkWater">
+                            <text class="btn-circle-text">+</text>
+                        </button>
+                        <text class="water-btn-hint">+250ml</text>
+                        <button class="btn btn-outline-gray btn-xs mt-15" bindtap="resetWater">重置</button>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <!-- ========================================== -->
+        <!-- 2. 间歇性断食 Tab -->
+        <!-- ========================================== -->
+        <view class="tab-content" hidden="{{currentTab !== 'fasting'}}">
+            <!-- 方案选择器 -->
+            <view class="card fasting-plans-card">
+                <text class="section-title">⚙️ 选择断食方案</text>
+                <view class="plans-selector">
+                    <view class="plan-option {{fasting.planHours === 16 ? 'active' : ''}}" bindtap="changeFastingPlan" data-hours="16">
+                        <text class="plan-tag">16:8</text>
+                        <view class="plan-info">
+                            <text class="plan-name">限时进食</text>
+                            <text class="plan-desc">断食 16 小时，进食 8 小时</text>
+                        </view>
+                    </view>
+                    <view class="plan-option {{fasting.planHours === 18 ? 'active' : ''}}" bindtap="changeFastingPlan" data-hours="18">
+                        <text class="plan-tag">18:6</text>
+                        <view class="plan-info">
+                            <text class="plan-name">黄金燃脂</text>
+                            <text class="plan-desc">断食 18 小时，进食 6 小时</text>
+                        </view>
+                    </view>
+                    <view class="plan-option {{fasting.planHours === 20 ? 'active' : ''}}" bindtap="changeFastingPlan" data-hours="20">
+                        <text class="plan-tag">20:4</text>
+                        <view class="plan-info">
+                            <text class="plan-name">战士断食</text>
+                            <text class="plan-desc">断食 20 小时，进食 4 小时</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 断食计时卡片 -->
+            <view class="card fasting-timer-card">
+                <view class="timer-dial-container">
+                    <canvas type="2d" id="fastingTimerCanvas" class="timer-ring-canvas"></canvas>
+                    <view class="timer-text-overlay">
+                        <text class="timer-state">{{fastingStateLabel}}</text>
+                        <text class="timer-time">{{countdownText}}</text>
+                        <text class="timer-sub-label">{{fastingTimeTypeLabel}}</text>
+                    </view>
+                </view>
+
+                <view class="timer-timeline-info" wx:if="{{fasting.isActive}}">
+                    <view class="info-block">
+                        <text class="info-lbl">开始时间</text>
+                        <text class="info-val">{{fastingStartTimeStr}}</text>
+                    </view>
+                    <view class="info-divider"></view>
+                    <view class="info-block">
+                        <text class="info-lbl">预计结束</text>
+                        <text class="info-val">{{fastingEndTimeStr}}</text>
+                    </view>
+                </view>
+
+                <view class="timer-actions">
+                    <button class="btn {{fasting.isActive ? 'btn-outline-pink' : 'btn-purple'}} btn-lg" bindtap="toggleFasting">
+                        {{fasting.isActive ? '结束断食' : '开始断食'}}
+                    </button>
+                </view>
+            </view>
+
+            <!-- 科普卡片 -->
+            <view class="card science-card">
+                <text class="section-title">🔬 身体当前生理状态</text>
+                <view class="science-stages">
+                    <view class="stage-item {{fastingElapsedHours >= 0 ? 'active' : ''}}">
+                        <view class="stage-dot"></view>
+                        <view class="stage-info">
+                            <text class="stage-title">血糖下降 (0 ~ 4小时)</text>
+                            <text class="stage-desc">进入空腹状态，胰岛素水平开始下降，身体开始消耗血液中的葡萄糖。</text>
+                        </view>
+                    </view>
+                    <view class="stage-item {{fastingElapsedHours >= 4 ? 'active' : ''}}">
+                        <view class="stage-dot"></view>
+                        <view class="stage-info">
+                            <text class="stage-title">过渡与糖原耗尽 (4 ~ 12小时)</text>
+                            <text class="stage-desc">肝糖原基本耗尽，胰岛素进一步降低，身体准备切换到脂肪供能模式。</text>
+                        </view>
+                    </view>
+                    <view class="stage-item {{fastingElapsedHours >= 12 ? 'active' : ''}}">
+                        <view class="stage-dot"></view>
+                        <view class="stage-info">
+                            <text class="stage-title">脂肪燃烧期 (12 ~ 18小时)</text>
+                            <text class="stage-desc">血液中游离脂肪酸增加。肝脏开始产生酮体，脂肪分解与消耗率快速上升。</text>
+                        </view>
+                    </view>
+                    <view class="stage-item {{fastingElapsedHours >= 18 ? 'active' : ''}}">
+                        <view class="stage-dot"></view>
+                        <view class="stage-info">
+                            <text class="stage-title">自噬启动与生长激素 (18+ 小时)</text>
+                            <text class="stage-desc">细胞自噬机制启动，开始修复受损蛋白质与细胞器，自愈力增强。</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <!-- ========================================== -->
+        <!-- 3. 数据分析 Tab -->
+        <!-- ========================================== -->
+        <view class="tab-content" hidden="{{currentTab !== 'analytics'}}">
+            <!-- 体重曲线图 -->
+            <view class="card chart-card">
+                <view class="chart-header">
+                    <text class="section-title"><text class="color-pink mr-5">📈</text> 体重追踪曲线</text>
+                    <text class="chart-stats-summary">{{weightLossSummary}}</text>
+                </view>
+                <view class="chart-wrapper">
+                    <canvas type="2d" id="weightTrendCanvas" class="chart-canvas"></canvas>
+                </view>
+            </view>
+
+            <!-- 卡路里对比图 -->
+            <view class="card chart-card">
+                <view class="chart-header">
+                    <text class="section-title"><text class="color-green mr-5">📊</text> 近7天热量对比</text>
+                    <view class="chart-legend">
+                        <text class="legend-dot bg-green"></text><text class="legend-text">摄入</text>
+                        <text class="legend-dot bg-purple ml-10"></text><text class="legend-text">运动</text>
+                    </view>
+                </view>
+                <view class="chart-wrapper">
+                    <canvas type="2d" id="calorieCompareCanvas" class="chart-canvas"></canvas>
+                </view>
+            </view>
+
+            <!-- 历史日志 -->
+            <view class="card history-card">
+                <text class="section-title">📋 历史打卡日志</text>
+                <view class="history-list">
+                    <block wx:if="{{logs.length > 0}}">
+                        <view class="history-item" wx:for="{{logs}}" wx:key="id">
+                            <view class="history-item-left">
+                                <view class="hist-icon {{item.type === 'food' ? 'bg-green-dim color-green' : (item.type === 'exercise' ? 'bg-purple-dim color-purple' : 'bg-pink-dim color-pink')}}">
+                                    <text class="hist-emoji-icon">{{item.type === 'food' ? '🍳' : (item.type === 'exercise' ? '🏋️' : '⚖️')}}</text>
+                                </view>
+                                <view class="hist-details">
+                                    <text class="hist-title">{{item.extra || (item.type === 'food' ? '饮食记录' : (item.type === 'exercise' ? '运动记录' : '称重打卡'))}}</text>
+                                    <text class="hist-time">{{item.timeStr}}</text>
+                                </view>
+                            </view>
+                            <view class="history-item-right">
+                                <text class="hist-val">{{item.value}} {{item.type === 'weight' ? 'kg' : 'kcal'}}</text>
+                                <view class="hist-delete-btn" bindtap="deleteLog" data-id="{{item.id}}">🗑️</view>
+                            </view>
+                        </view>
+                    </block>
+                    <block wx:else>
+                        <view class="empty-state">
+                            <text class="empty-icon">📁</text>
+                            <text class="empty-text">今天还没有打卡记录哦，去记一笔吧！</text>
+                        </view>
+                    </block>
+                </view>
+            </view>
+        </view>
+
+        <!-- ========================================== -->
+        <!-- 4. 身体设置与计算器 Tab -->
+        <!-- ========================================== -->
+        <view class="tab-content" hidden="{{currentTab !== 'profile'}}">
+            <!-- 方案计算器 -->
+            <view class="card profile-card">
+                <text class="section-title">🧮 减脂方案计算器</text>
+                <view class="calc-form">
+                    <view class="form-group-row">
+                        <view class="form-group">
+                            <text class="form-label">性别</text>
+                            <picker mode="selector" range="{{genderList}}" value="{{genderIndex}}" bindchange="onGenderChange">
+                                <view class="form-picker-val">{{genderList[genderIndex]}} ▾</view>
+                            </picker>
+                        </view>
+                        <view class="form-group">
+                            <text class="form-label">年龄</text>
+                            <input type="number" class="form-input" value="{{profile.age}}" bindinput="onInput" data-field="profile.age" placeholder="年龄"/>
+                        </view>
+                    </view>
+
+                    <view class="form-group-row">
+                        <view class="form-group">
+                            <text class="form-label">身高 (cm)</text>
+                            <input type="number" class="form-input" value="{{profile.height}}" bindinput="onInput" data-field="profile.height" placeholder="例如: 175"/>
+                        </view>
+                        <view class="form-group">
+                            <text class="form-label">当前体重 (kg)</text>
+                            <input type="digit" class="form-input" value="{{profile.weight}}" bindinput="onInput" data-field="profile.weight" placeholder="例如: 75.0"/>
+                        </view>
+                    </view>
+
+                    <view class="form-group-row">
+                        <view class="form-group">
+                            <text class="form-label">目标体重 (kg)</text>
+                            <input type="digit" class="form-input" value="{{profile.targetWeight}}" bindinput="onInput" data-field="profile.targetWeight" placeholder="例如: 65.0"/>
+                        </view>
+                        <view class="form-group">
+                            <text class="form-label">日常活动系数</text>
+                            <picker mode="selector" range="{{activityList}}" value="{{activityIndex}}" bindchange="onActivityChange">
+                                <view class="form-picker-val picker-long">{{activityList[activityIndex]}} ▾</view>
+                            </picker>
+                        </view>
+                    </view>
+
+                    <view class="form-group">
+                        <text class="form-label">减脂期望速度</text>
+                        <picker mode="selector" range="{{speedList}}" value="{{speedIndex}}" bindchange="onSpeedChange">
+                            <view class="form-picker-val">{{speedList[speedIndex]}} ▾</view>
+                        </picker>
+                    </view>
+
+                    <button class="btn btn-green btn-block mt-15" bindtap="calculateProfile">
+                        计算身体指数 & 预算
+                    </button>
+                </view>
+            </view>
+
+            <!-- 计算结果 -->
+            <view class="card result-card" wx:if="{{showResults}}">
+                <text class="section-title">📊 身体指数计算结果</text>
+                <view class="results-grid">
+                    <view class="result-box">
+                        <text class="res-lbl">BMI 指数</text>
+                        <text class="res-val">{{results.bmi}}</text>
+                        <text class="res-badge {{results.bmiTagClass}}">{{results.bmiTag}}</text>
+                    </view>
+                    <view class="result-box">
+                        <text class="res-lbl">基础代谢 (BMR)</text>
+                        <text class="res-val">{{results.bmr}}</text>
+                        <text class="res-unit">kcal / 日</text>
+                    </view>
+                    <view class="result-box">
+                        <text class="res-lbl">日常消耗 (TDEE)</text>
+                        <text class="res-val">{{results.tdee}}</text>
+                        <text class="res-unit">kcal / 日</text>
+                    </view>
+                    <view class="result-box highlighted-box">
+                        <text class="res-lbl">推荐每日卡路里预算</text>
+                        <text class="res-val color-green">{{results.budget}}</text>
+                        <text class="res-unit">kcal / 日</text>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 账户管理 -->
+            <view class="card account-manage-card">
+                <text class="section-title">👥 家庭成员账户管理</text>
+                <view class="active-account-box">
+                    <view class="account-item-left">
+                        <text class="account-avatar-large">{{currentAccount.avatar}}</text>
+                        <view class="account-details">
+                            <text class="account-name-large">{{currentAccount.name}}</text>
+                            <text class="account-status-tag">当前活跃成员</text>
+                        </view>
+                    </view>
+                </view>
+
+                <!-- 其他成员账号列表 -->
+                <view class="account-list" wx:if="{{otherAccounts.length > 0}}">
+                    <view class="account-list-item" wx:for="{{otherAccounts}}" wx:key="id">
+                        <view class="account-item-left">
+                            <text class="account-avatar-small">{{item.avatar}}</text>
+                            <text class="account-name-small">{{item.name}}</text>
+                        </view>
+                        <view class="account-item-right">
+                            <button class="btn btn-sm btn-green mr-5" bindtap="switchAccount" data-id="{{item.id}}">切换</button>
+                            <button class="btn btn-sm btn-outline-pink" bindtap="deleteAccount" data-id="{{item.id}}">删除</button>
+                        </view>
+                    </view>
+                </view>
+
+                <button class="btn btn-purple btn-sm btn-block mt-15" bindtap="openModal" data-modal="account">
+                    + 添加家庭新成员
+                </button>
+            </view>
+
+            <!-- 数据管理 -->
+            <view class="card data-manage-card">
+                <text class="section-title">💾 数据管理</text>
+                <text class="card-intro-text">所有的健康数据仅保存在您本地小程序的缓存中，绝不上传到任何服务器，保护隐私。</text>
+                <view class="data-manage-actions">
+                    <button class="btn btn-outline-gray w-50" bindtap="exportData">备份导出</button>
+                    <button class="btn btn-outline-pink w-50" bindtap="clearAllData">清空数据</button>
+                </view>
+            </view>
+        </view>
+    </scroll-view>
+
+    <!-- 底部 Tab 导航栏 -->
+    <view class="app-nav">
+        <view class="nav-item {{currentTab === 'today' ? 'active' : ''}}" bindtap="switchTab" data-tab="today">
+            <text class="nav-icon">🏠</text>
+            <text class="nav-text">今日</text>
+        </view>
+        <view class="nav-item {{currentTab === 'fasting' ? 'active' : ''}}" bindtap="switchTab" data-tab="fasting">
+            <text class="nav-icon">⏱️</text>
+            <text class="nav-text">断食</text>
+        </view>
+        <view class="nav-item {{currentTab === 'analytics' ? 'active' : ''}}" bindtap="switchTab" data-tab="analytics">
+            <text class="nav-icon">📊</text>
+            <text class="nav-text">趋势</text>
+        </view>
+        <view class="nav-item {{currentTab === 'profile' ? 'active' : ''}}" bindtap="switchTab" data-tab="profile">
+            <text class="nav-icon">⚙️</text>
+            <text class="nav-text">设置</text>
+        </view>
+    </view>
+
+    <!-- ========================================== -->
+    <!-- 模态弹窗 1：记录饮食 -->
+    <!-- ========================================== -->
+    <view class="modal-overlay {{activeModal === 'food' ? 'active' : ''}}">
+        <view class="modal-card">
+            <view class="modal-header">
+                <text class="modal-title">🍳 记录今日饮食</text>
+                <view class="modal-close-btn" bindtap="closeModal">✕</view>
+            </view>
+            <view class="form-group">
+                <text class="form-label">餐次</text>
+                <picker mode="selector" range="{{mealList}}" value="{{mealIndex}}" bindchange="onMealChange">
+                    <view class="form-picker-val">{{mealList[mealIndex]}} ▾</view>
+                </picker>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">食物描述 (选填)</text>
+                <input type="text" class="form-input" placeholder="例如：燕麦牛奶、苹果" value="{{foodForm.name}}" bindinput="onInput" data-field="foodForm.name"/>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">热量 (kcal)</text>
+                <input type="number" class="form-input" placeholder="输入食物的卡路里" value="{{foodForm.calories}}" bindinput="onInput" data-field="foodForm.calories"/>
+            </view>
+            <button class="btn btn-green btn-block mt-20" bindtap="submitFood">保存记录</button>
+        </view>
+    </view>
+
+    <!-- ========================================== -->
+    <!-- 模态弹窗 2：记录运动 -->
+    <!-- ========================================== -->
+    <view class="modal-overlay {{activeModal === 'exercise' ? 'active' : ''}}">
+        <view class="modal-card">
+            <view class="modal-header">
+                <text class="modal-title">🏋️ 记录今日运动</text>
+                <view class="modal-close-btn" bindtap="closeModal">✕</view>
+            </view>
+            <view class="form-group">
+                <text class="form-label">运动项目</text>
+                <input type="text" class="form-input" placeholder="例如：跑步、健身、游泳" value="{{exerciseForm.name}}" bindinput="onInput" data-field="exerciseForm.name"/>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">消耗热量 (kcal)</text>
+                <input type="number" class="form-input" placeholder="输入预计消耗卡路里" value="{{exerciseForm.calories}}" bindinput="onInput" data-field="exerciseForm.calories"/>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">时长 (分钟，选填)</text>
+                <input type="number" class="form-input" placeholder="输入运动分钟数" value="{{exerciseForm.duration}}" bindinput="onInput" data-field="exerciseForm.duration"/>
+            </view>
+            <button class="btn btn-purple btn-block mt-20" bindtap="submitExercise">保存记录</button>
+        </view>
+    </view>
+
+    <!-- ========================================== -->
+    <!-- 模态弹窗 3：记录体重 -->
+    <!-- ========================================== -->
+    <view class="modal-overlay {{activeModal === 'weight' ? 'active' : ''}}">
+        <view class="modal-card">
+            <view class="modal-header">
+                <text class="modal-title">⚖️ 记录当前体重</text>
+                <view class="modal-close-btn" bindtap="closeModal">✕</view>
+            </view>
+            <view class="form-group">
+                <text class="form-label">今日体重 (kg)</text>
+                <input type="digit" class="form-input" placeholder="例如：68.5" value="{{weightForm.value}}" bindinput="onInput" data-field="weightForm.value"/>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">体脂率 (%，选填)</text>
+                <input type="digit" class="form-input" placeholder="例如：18.5" value="{{weightForm.bodyfat}}" bindinput="onInput" data-field="weightForm.bodyfat"/>
+            </view>
+            <button class="btn btn-pink btn-block mt-20" bindtap="submitWeight">保存记录</button>
+        </view>
+    </view>
+
+    <!-- ========================================== -->
+    <!-- 模态弹窗 4：添加新成员 -->
+    <!-- ========================================== -->
+    <view class="modal-overlay {{activeModal === 'account' ? 'active' : ''}}">
+        <view class="modal-card">
+            <view class="modal-header">
+                <text class="modal-title">👥 添加家庭新成员</text>
+                <view class="modal-close-btn" bindtap="closeModal">✕</view>
+            </view>
+            <view class="form-group">
+                <text class="form-label">成员昵称</text>
+                <input type="text" class="form-input" placeholder="例如：爸爸、妈妈、我的昵称" value="{{newAccountForm.name}}" bindinput="onInput" data-field="newAccountForm.name"/>
+            </view>
+            <view class="form-group mt-10">
+                <text class="form-label">选择角色头像</text>
+                <view class="avatar-selector">
+                    <view class="avatar-select-item {{newAccountForm.avatar === item ? 'active' : ''}}" wx:for="{{availableAvatars}}" wx:key="*this" bindtap="selectNewAccountAvatar" data-avatar="{{item}}">
+                        <text>{{item}}</text>
+                    </view>
+                </view>
+            </view>
+            <button class="btn btn-purple btn-block mt-20" bindtap="submitNewAccount">保存成员账号</button>
+        </view>
+    </view>
+</view>
