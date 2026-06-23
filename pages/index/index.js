@@ -233,57 +233,12 @@ Page({
 
   // 初始化带有演示数据的默认首账号
   initDemoData() {
-    const demoLogs = [];
-    const today = new Date();
-    
-    // 生成过去 7 天的体重、饮食、运动演示数据
-    for (let i = 7; i >= 1; i--) {
-      const date = new Date(today);
-      date.setDate(today.getDate() - i);
-      const dateStr = date.toISOString().split('T')[0];
-      const timestamp = new Date(`${dateStr}T12:00:00`).getTime();
-      const timeStr = `${date.getMonth() + 1}月${date.getDate()}日 12:00`;
-      
-      // 递减体重数据
-      const calculatedWeight = parseFloat((75.0 - (7 - i) * 0.2 + (Math.random() * 0.2 - 0.1)).toFixed(1));
-      demoLogs.push({
-        id: `demo-w-${i}`,
-        type: 'weight',
-        timestamp: timestamp - 4 * 3600 * 1000, 
-        timeStr: `${date.getMonth() + 1}月${date.getDate()}日 08:00`,
-        value: calculatedWeight,
-        extra: null
-      });
-
-      // 每日饮食
-      const intakeCal = Math.round(1750 + (Math.random() * 200 - 100));
-      demoLogs.push({
-        id: `demo-f-${i}`,
-        type: 'food',
-        timestamp: timestamp,
-        timeStr: timeStr,
-        value: intakeCal,
-        extra: '午餐/演示数据'
-      });
-
-      // 每日运动
-      const burnCal = Math.round(300 + (Math.random() * 150 - 75));
-      demoLogs.push({
-        id: `demo-e-${i}`,
-        type: 'exercise',
-        timestamp: timestamp + 7 * 3600 * 1000, 
-        timeStr: `${date.getMonth() + 1}月${date.getDate()}日 19:00`,
-        value: burnCal,
-        extra: '慢跑/演示数据'
-      });
-    }
-
     const defaultAccount = {
       id: 'default',
       name: '我的减脂账号',
       avatar: '👦',
       profile: { ...DEFAULT_PROFILE },
-      logs: demoLogs,
+      logs: [], // 初始无记录，保持纯净空状态
       water: { current: 0, target: 2000 },
       fasting: { isActive: false, planHours: 16, startTime: null, endTime: null }
     };
