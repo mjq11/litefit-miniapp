@@ -1210,3 +1210,119 @@
   background: var(--color-purple-dim);
   box-shadow: 0 0 10rpx rgba(139, 92, 246, 0.4);
 }
+
+/* 顶部快捷成员账号切换栏 */
+.quick-account-bar {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 30rpx;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1rpx solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-md);
+  padding: 20rpx 0;
+  box-sizing: border-box;
+}
+
+.quick-account-list {
+  display: inline-flex;
+  padding: 0 30rpx;
+  gap: 30rpx;
+  align-items: center;
+}
+
+.quick-avatar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  width: 110rpx;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.quick-avatar-item:active {
+  transform: scale(0.92);
+}
+
+.quick-avatar-wrapper {
+  position: relative;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.quick-avatar {
+  font-size: 40rpx;
+}
+
+.quick-name {
+  font-size: 20rpx;
+  color: var(--text-secondary);
+  max-width: 100rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+/* 活跃账户样式 */
+.quick-avatar-item.active .quick-avatar-wrapper {
+  border-color: var(--color-purple);
+  background: var(--color-purple-dim);
+  box-shadow: 0 0 15rpx rgba(139, 92, 246, 0.5);
+  animation: avatarPulse 2s infinite ease-in-out;
+}
+
+.quick-avatar-item.active .quick-name {
+  color: var(--color-purple);
+  font-weight: 600;
+}
+
+/* 绿色在线呼吸小圆点 */
+.quick-active-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: var(--color-green);
+  border: 3rpx solid #0b0f19;
+  box-shadow: 0 0 8rpx var(--color-green);
+}
+
+/* 快捷新增按钮 */
+.quick-add-btn .quick-avatar-wrapper {
+  border: 2rpx dashed rgba(255, 255, 255, 0.2);
+  background: transparent;
+}
+
+.quick-add-btn .quick-avatar {
+  font-size: 28rpx;
+  color: var(--text-muted);
+}
+
+.quick-add-btn:active .quick-avatar-wrapper {
+  border-color: var(--color-purple);
+  color: var(--color-purple);
+}
+
+@keyframes avatarPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10rpx rgba(139, 92, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+  }
+}
+

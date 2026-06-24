@@ -22,6 +22,27 @@
         <!-- 1. 今日概览 Tab -->
         <!-- ========================================== -->
         <view class="tab-content" hidden="{{currentTab !== 'today'}}">
+            <!-- 顶部快捷成员账号切换栏 -->
+            <scroll-view class="quick-account-bar" scroll-x="true" scroll-with-animation="true">
+                <view class="quick-account-list">
+                    <view class="quick-avatar-item {{currentAccountId === item.id ? 'active' : ''}}" 
+                          wx:for="{{accounts}}" wx:key="id" bindtap="switchAccount" data-id="{{item.id}}">
+                        <view class="quick-avatar-wrapper">
+                            <text class="quick-avatar">{{item.avatar}}</text>
+                            <view class="quick-active-dot" wx:if="{{currentAccountId === item.id}}"></view>
+                        </view>
+                        <text class="quick-name">{{item.name}}</text>
+                    </view>
+                    <!-- 添加成员快捷键 -->
+                    <view class="quick-avatar-item quick-add-btn" bindtap="openModal" data-modal="account">
+                        <view class="quick-avatar-wrapper">
+                            <text class="quick-avatar">➕</text>
+                        </view>
+                        <text class="quick-name">新成员</text>
+                    </view>
+                </view>
+            </scroll-view>
+
             <!-- 卡路里主卡片 -->
             <view class="card calorie-hero-card">
                 <view class="calorie-progress-container">

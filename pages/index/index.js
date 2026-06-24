@@ -315,6 +315,8 @@ Page({
   // 切换活跃成员账号
   switchAccount(e) {
     const id = e.currentTarget.dataset.id;
+    if (id === this.data.currentAccountId) return;
+    
     // 切换前先保存当前账户最新更改
     this.saveState();
 
